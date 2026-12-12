@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVARA | Dashboard</title>
+
+<style>
+:root {
+  --blue: #ff4477;
+  --blue-light: #ff8eaa;
+  --bg: #050505;
+  --card: #111111;
+  --text: #f5f7ff;
+  --muted: #a0a0a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #35101c 0%, transparent 48%),
+    #050505;
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+.page {
+  width: min(1150px, calc(100% - 35px));
+  margin: auto;
+}
+
+/* TOP NAVIGATION */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(5,5,5,.94);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid #38202a;
+}
+
+.topbar-inner {
+  width: min(1150px, calc(100% - 35px));
+  min-height: 72px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.logo span {
+  color: var(--blue-light);
+  text-shadow: 0 0 15px var(--blue);
+}
+.main-profile {
+  width: 45px;
+  height: 45px;
+  padding: 3px;
+  margin-right: 10px;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.main-profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.logo .logo-profile {
+  display: inline-grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin-right: 8px;
+  border-radius: 9px;
+  background: #000000;
+  border: 1px solid #333333;
+  color: white;
+  font-size: 18px;
+  text-shadow: none;
+  vertical-align: middle;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+}
+
+.nav-btn {
+  background: transparent;
+  color: #929db6;
+  border: none;
+  padding: 12px 11px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background: #35101c;
+  color: #ff9bb3;
+}
+
+/* HEADER RIGHT */
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.online {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 30px;
+  color: #4ce9a0;
+  background: #103528;
+  border: 1px solid #24664b;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #40ed91;
+  box-shadow: 0 0 9px #40ed91;
+  animation: blink 1.2s infinite;
+}
+
+.discord {
+  text-decoration: none;
+  color: white;
+  background: #8f2442;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: bold;
+  transition: .25s;
+  white-space: nowrap;
+}
+
+.discord:hover {
+  background: #c93661;
+  box-shadow: 0 0 18px #ff447755;
+}
+
+/* HERO */
+
+.hero {
+  text-align: center;
+  padding: 85px 0 45px;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: #281018;
+  border: 1px solid #713047;
+  color: #ff9bb3;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 54px);
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.hero h1 span {
+  color: #ff7899;
+  text-shadow: 0 0 20px #ff447755;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 17px;
+  line-height: 1.7;
+}
+
+/* DASHBOARD */
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+  animation: appear .35s ease;
+}
+
+.sites {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 17px;
+  padding-bottom: 35px;
+}
+
+.site-card {
+  position: relative;
+  min-width: 0;
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border-radius: 17px;
+  background: linear-gradient(145deg,#181216,#0c0c0c);
+  border: 1px solid #38202a;
+  transition: .3s ease;
+}
+
+.site-card:hover {
+  transform: translateY(-7px) scale(1.025);
+  border-color: var(--blue-light);
+  box-shadow: 0 10px 35px #ff447733;
+}
+
+/* FEATURED CARD */
+
+.site-card.featured {
+  background:
+    linear-gradient(145deg,#35101c,#1c0b11 65%,#100a0d);
+  border: 1px solid #ff668d;
+  box-shadow: 0 0 22px #ff447722;
+}
+
+.featured-label {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 15px;
+  background: #ff4477;
+  color: white;
+  border-radius: 30px;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* STATUS */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 30px;
+  padding: 6px 11px;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: .8px;
+  animation: glow 1.7s infinite;
+}
+
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+
+.status.working {
+  color: #4be9a0;
+  background: #103b2d;
+  border: 1px solid #236c4d;
+}
+
+.status.working::before {
+  background: #40ed91;
+  box-shadow: 0 0 9px #40ed91;
+}
+
+.status.down {
+  color: #ff777e;
+  background: #451c2b;
+  border: 1px solid #833647;
+}
+
+.status.down::before {
+  background: #ff626d;
+  box-shadow: 0 0 9px #ff626d;
+}
+
+/* PROFILE */
+
+.profile {
+  width: 65px;
+  height: 65px;
+  margin: 23px 0 16px;
+  padding: 3px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: #160a0e;
+  border: 1px solid #ff4477;
+  box-shadow:
+    0 0 8px #ff4477,
+    0 0 18px #ff4477,
+    0 0 35px #ff447766;
+}
+
+.profile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* SPLUNK PROFILE - BLACK BACKGROUND */
+
+/* SPLUNK PROFILE */
+
+.splunk-profile {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  animation: none;
+  padding: 3px;
+}
+
+/* FEATURED CARD */
+
+.site-card.featured {
+  background:
+    linear-gradient(145deg,#35101c,#1c0b11 65%,#100a0d);
+  border: 1px solid #ff668d;
+  box-shadow: none;
+}
+.shockify-profile {
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+}
+
+.shockify-profile img {
+  width: 115%;
+  height: 115%;
+  object-fit: contain;
+  transform: translate(0px, 2px);
+}
+/* INJURIES LOGO ADJUSTMENT */
+
+.injuries-profile {
+  padding: 12px;
+}
+
+.injuries-profile img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
+/* ULTIMA LOGO ADJUSTMENT */
+
+.profile.ultima img {
+  transform: rotate(0deg);
+}
+
+/* NAME AND DESCRIPTION */
+
+.site-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.description {
+  color: #f0c4d0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.9;
+  min-height: 125px;
+  margin: 12px 0 17px;
+}
+
+/* DASHBOARD LINK */
+
+.dashboard-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding: 11px 9px;
+  border-radius: 7px;
+  background: #211117;
+  color: #ffe8ee;
+  border: 1px solid #57303c;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: bold;
+  transition: .25s;
+}
+
+.dashboard-link:hover {
+  background: #70213a;
+  border-color: #ff8eaa;
+  box-shadow: 0 0 15px #ff447744;
+}
+
+.featured .dashboard-link {
+  background: #a52c50;
+  border-color: #ff9bb3;
+}
+
+/* OTHER NAVIGATION PAGES */
+
+.placeholder {
+  text-align: center;
+  padding: 65px 20px;
+  border: 1px solid #38202a;
+  background: #10182a;
+  border-radius: 17px;
+  margin-bottom: 50px;
+}
+
+.placeholder h2 {
+  font-size: 21px;
+}
+
+.placeholder p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* FOOTER */
+
+footer {
+  border-top: 1px solid #302027;
+  padding: 25px 0;
+  margin-top: 35px;
+  text-align: center;
+  color: #65718e;
+  font-size: 10px;
+}
+
+/* ANIMATIONS */
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: .25; }
+}
+
+@keyframes glow {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.2); }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 13px 0;
+  }
+
+  .navigation {
+    order: 3;
+    width: 100%;
+  }
+
+  .sites {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width: 480px) {
+  .page {
+    width: calc(100% - 22px);
+  }
+
+  .logo {
+    font-size: 16px;
+  }
+
+  .online {
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+
+  .discord {
+    padding: 9px;
+    font-size: 9px;
+  }
+
+  .hero {
+    padding: 55px 0 35px;
+  }
+
+  .hero h1 {
+    font-size: 29px;
+  }
+
+  .sites {
+    gap: 11px;
+  }
+
+  .site-card {
+    min-height: 300px;
+    padding: 13px;
+  }
+
+  .site-name {
+    font-size: 16px;
+  }
+
+  .description {
+    font-size: 10px;
+  }
+}
+/* FLOATING PARTICLES */
+
+#particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Keep website above particles */
+
+.topbar,
+.page {
+  position: relative;
+  z-index: 1;
+}
+
+/* PROFILE GLOW ANIMATION */
+
+.profile {
+  animation: profileGlow 3s ease-in-out infinite;
+}
+
+@keyframes profileGlow {
+  0%, 100% {
+    box-shadow: 0 0 12px #ff447733;
+  }
+  50% {
+    box-shadow: 0 0 25px #ff447766;
+  }
+}
+</style>
+</head>
+
+<body>
+<canvas id="particles"></canvas>
+<!-- TOP BAR -->
+
+<div class="topbar">
+  <div class="topbar-inner">
+
+    <div class="logo">
+  <div class="main-profile">
+    <img src="assets/novara.png" alt="NOVARA">
+  </div>
+  NOVARA
+</div>
+
+    <div class="header-right">
+
+      <div class="online">
+        <span class="dot"></span>
+        ONLINE
+      </div>
+
+      <a class="discord"
+         href="https://discord.gg/U2zX3UFv2"
+         target="_blank"
+         rel="noopener noreferrer">
+        Join Discord ↗
+      </a>
+
+    </div>
+
+  </div>
+</div>
+
+<main class="page">
+
+<!-- DASHBOARD -->
+
+<section class="view active" id="dashboard">
+
+  <div class="hero">
+
+  <h1>
+    SITES TO START
+    <span>BEAMING</span>
+  </h1>
+
+</div>
+
+  <div class="sites">
+
+    <!-- SPLUNK -->
+
+    <article class="site-card featured">
+
+      <span class="featured-label">FEATURED</span>
+
+      <!-- EDIT STATUS HERE -->
+      <span class="status working">WORKING</span>
+
+      <div class="profile splunk-profile">
+  <img src="assets/splunk(1).png" alt="Splunk">
+</div>
+
+      <h2 class="site-name">Splunk</h2>
+<p class="description">
+  NO STEAL<br>
+  NO CAPTCHA<br>
+  AUTO SECURE<br>
+  AUTO ADD PASSKEY
+</p>
+
+      <a class="dashboard-link"
+         href="https://app.beamers.si/u/SplunKv11"
+         target="_blank">
+        Splunk Dashboard <span>↗</span>
+      </a>
+
+    </article>
+
+    <!-- SHOCKIFY -->
+
+    <article class="site-card">
+
+      <!-- EDIT STATUS HERE -->
+      <span class="status working">WORKING</span>
+
+      <div class="profile shockify-profile">
+  <img src="assets/shockify.png" alt="Shockify">
+</div>
+
+      <h2 class="site-name">Shockify</h2>
+<p class="description">
+  NO STEAL<br>
+  NO DELAY<br>
+  AUTO SECURE<br>
+  AUTO AGE CHANGE
+</p>
+      <a class="dashboard-link"
+         href="https://shockify.st/?code=MTAxMzE1OTE5MjA3MzgwNjgzOA=="
+         target="_blank">
+        Shockify Dashboard <span>↗</span>
+      </a>
+
+    </article>
+
+    <!-- ULTIMA -->
+
+    <article class="site-card">
+
+      <!-- EDIT STATUS HERE -->
+      <span class="status working">WORKING</span>
+
+      <div class="profile ultima">
+        <img src="assets/ultima-transparent.png" alt="Ultima">
+      </div>
+
+      <h2 class="site-name">Ultima</h2>
+<p class="description">
+  NO STEAL<br>
+  NO DELAY<br>
+  AUTO SECURE<br>
+  FAST ACCESS
+</p>
+
+      <a class="dashboard-link"
+         href="https://app.beamse.pro/gen/ULTIMAXV11"
+         target="_blank">
+        Ultima Dashboard <span>↗</span>
+      </a>
+
+    </article>
+
+    <!-- INJURIES -->
+
+    <article class="site-card">
+
+      <!-- EDIT STATUS HERE -->
+      <span class="status working">WORKING</span>
+
+      <div class="profile injuries-profile">
+  <img src="assets/injuries-transparent.png" alt="Injuries">
+</div>
+
+      <h2 class="site-name">Injuries</h2>
+<p class="description">
+  NO STEAL<br>
+  NO DELAY<br>
+  FAST ACCESS<br>
+  SIMPLE INTERFACE
+</p>
+
+      <a class="dashboard-link"
+         href="https://www.logged.tg/auth/injuriesv11"
+         target="_blank">
+        Injuries Dashboard <span>↗</span>
+      </a>
+
+    </article>
+
+  </div>
+
+</section>
+
+<footer>
+</footer>
+
+</main>
+
+<script>
+const buttons = document.querySelectorAll('.nav-btn');
+const views = document.querySelectorAll('.view');
+
+buttons.forEach(button => {
+  button.addEventListener('click', () => {
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+    views.forEach(view => view.classList.remove('active'));
+
+    button.classList.add('active');
+
+    const target = document.getElementById(button.dataset.view);
+
+    if (target) {
+      target.classList.add('active');
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+
+  });
+});
+/* FLOATING PINK PARTICLES */
+
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+const particleCount = 65;
+
+for (let i = 0; i < particleCount; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 2 + 0.5,
+    speedX: (Math.random() - 0.5) * 0.5,
+    speedY: (Math.random() - 0.5) * 0.5,
+    opacity: Math.random() * 0.6 + 0.2
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    p.x += p.speedX;
+    p.y += p.speedY;
+
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+    ctx.fillStyle = `rgba(255, 68, 119, ${p.opacity})`;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#ff4477";
+    ctx.fill();
+  });
+
+  requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+</script>
+
+</body>
+</html>
